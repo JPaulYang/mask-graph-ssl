@@ -1,4 +1,10 @@
-> ⚠️ This is an initial camera-ready release.  
+# Self-Supervised Learning on Molecular Graphs: A Systematic Investigation of Masking Design
+
+This repository accompanies the paper:
+*Self-Supervised Learning on Molecular Graphs: A Systematic Investigation of Masking Design.* [OpenReview](https://openreview.net/forum?id=TE4vcYWRcc)
+
+----
+> ⚠️ **Initial camera-ready release** \
 > The current codebase focuses on structure and documentation;  
 > a fully runnable version will be uploaded later.
 
@@ -9,7 +15,7 @@
 conda create -n mask-graph python=3.10
 conda activate mask-graph
 
-pip3 install torch==2.2.2 torchvision==0.17.2 torchaudio==2.2.2 --index-url https://download.pytorch.org/whl/test/cu118
+pip install torch==2.2.2 torchvision==0.17.2 torchaudio==2.2.2 --index-url https://download.pytorch.org/whl/test/cu118
 pip install torch_geometric
 pip install torch-cluster -f https://data.pyg.org/whl/torch-2.2.2%2Bcu118.html
 pip install torch-scatter -f https://data.pyg.org/whl/torch-2.2.2%2Bcu118.html
@@ -26,24 +32,44 @@ conda clean --all
 ```
 
 ### Dataset
-Download the [chem_data](https://snap.stanford.edu/gnn-pretrain/data/chem_dataset.zip). The pre-training dataset is under `zinc_standard_agent`. Others are benchmarks, we mainly used: bace, bbbp, clintox, tox21, toxcast, muv, hiv, sider. Please delete other datasets at this point. Delete the `processed` dir in each dataset before pre-training and finetuning for the first time. Need to put a vocabulary for motifs `./vocab/motif_vocab.txt` before pretraining.
+Download the [chem_data](https://snap.stanford.edu/gnn-pretrain/data/chem_dataset.zip). The pre-training dataset is under `zinc_standard_agent`. 
 
-### Run the code
-`cd` to the subdirectory for testing each backbone model.
-For pretraining with GIN:
+Other datasets are benchmarks from MoleculeNet; we mainly used:
+> bace, bbbp, tox21, toxcast, muv, hiv, sider (classification); lipophilicity, cep, malaria, esol (regression)
+Before running experiments:
+- Delete the `processed/` directory under each dataset.
+- Need to put a vocabulary for motif label prediction `./zinc_standard_agent/vocab/motif_vocab.txt` before pretraining.
+
+### 🚀 Running the Code
+Change directory to the corresponding subfolder for each backbone model.
+
+#### Pretraining with GIN:
 ```bash
 python pretrain_attrmask.py
 ```
-For pre-training with GraphGPS:
+#### Pretraining with GraphGPS:
 ```bash
 python main.py --cfg ./configs/AttrMask.yaml
 ```
-For finetuning:
+#### Finetuning:
 ```bash
 python finetune.py
 ```
 
-### Motif extraction
-For each dataset, run `/GIN/motif_decompose.py` before training with MotifPred strategy. Motif vocabulary will be saved under `/${backbone}/dataset/${dataset_name}/vocab/`
-### Analysis on Label distributions
-Data collected by `./GIN/label_extraction_*.py`
+### Motif Extraction
+For each dataset, run 
+```bash
+/GIN/motif_decompose.py
+``` 
+to extract the motifs vocabulary based on the [refined BRICS algorithm](https://github.com/zaixizhang/MGSSL). 
+
+The extracted motif vocabulary will be saved to:
+```bash
+/${backbone}/dataset/${dataset_name}/vocab/
+```
+
+### 📊 Label Distribution Analysis
+Label statistics can be collected via:
+```bash
+./GIN/label_extraction_*.py
+```
