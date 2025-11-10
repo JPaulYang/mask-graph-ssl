@@ -1,0 +1,88 @@
+out_dir: results
+metric_best: mae
+metric_agg: argmin
+accelerator: cuda
+wandb:
+  project: MolSSL-project
+  entity: jnyang-sbu
+dataset:
+  format: custom
+  name: zinc_standard_agent
+  task: graph
+  task_type: regression
+  transductive: False
+  node_encoder: True
+  node_encoder_name: TypeDictNode+LapPE+RWSE
+  node_encoder_num_types: 120
+  node_encoder_bn: False
+  edge_encoder: True
+  edge_encoder_name: TypeDictEdge_v2
+  num_bond_type: 6
+  num_bond_direction: 3
+  edge_encoder_bn: False
+posenc_LapPE:
+  enable: True
+  eigen:
+    laplacian_norm: none
+    eigvec_norm: L2
+    max_freqs: 10
+  model: DeepSet
+  dim_pe: 4
+  layers: 2
+  raw_norm_type: none
+posenc_RWSE:
+  enable: True
+  kernel:
+    times_func: range(1,21)
+  model: Linear
+  dim_pe: 24
+  raw_norm_type: BatchNorm
+train:
+  mode: motif_pred
+  batch_size: 256
+  eval_period: 0
+  ckpt_period: 10
+  output_model_file: 0710_MotifPred
+  num_workers: 8
+  gpu_id: 7
+model:
+  type: GPSModel
+  loss_fun: l1
+  edge_decoding: dot
+  graph_pooling: add
+gt:
+  layer_type: GINE+Transformer  # CustomGatedGCN+Performer
+  layers: 5
+  n_heads: 4
+  dim_hidden: 300  # `gt.dim_hidden` must match `gnn.dim_inner`
+  dropout: 0.0
+  attn_dropout: 0.5
+  layer_norm: False
+  batch_norm: True
+gnn:
+  head: inductive_node
+  layers_pre_mp: 0
+  layers_post_mp: 3  # Not used when `gnn.head: san_graph`
+  dim_inner: 300  # `gt.dim_hidden` must match `gnn.dim_inner`
+  batchnorm: True
+  act: relu
+  dropout: 0.0
+  agg: mean
+  normalize_adj: False
+  # above are for the gnn layers in the GraphGPS layer
+  motif_rate: 0.3
+  mask_atom_rate: 0.5
+  mask_edge: 0
+  decoder: gnn
+  gnn_type: gine
+  dropout_ratio: 0
+  decoder_layer: 3
+  JK: last
+  num_layer: 5
+  num_class_head: 35082
+share:
+  dim_in: 2
+optim:
+  weight_decay: 0.0
+  base_lr: 0.001
+  max_epoch: 100
